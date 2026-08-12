@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.lokendrasingh.dehlacoat",
-        "sha256_cert_fingerprints": ["4D:78:6B:87:7E:69:83:99:6E:17:8D:29:5A:D9:06:C5:2D:35:DB:57:ED:EC:DB:6B:2C:44:7B:0A:80:BB:90:FE", "71:92:9C:20:93:8D:3D:A9:B7:65:F9:84:D4:10:55:96:89:D3:D5:A8:65:9C:D3:E4:78:53:43:E8:66:1A"]
+        "sha256_cert_fingerprints": ["4D:78:6B:87:7E:69:83:99:6E:17:8D:29:5A:D9:06:C5:2D:35:DB:57:ED:EC:DB:6B:2C:44:7B:0A:80:BB:90:FE", "63:E0:EB:E9:BE:76:29:78:AD:25:D0:5C:CD:7E:69:22:C1:17:E8:F9:30:C1:4A:19:17:C6:D3:73:0B:95:A1:CA"]
       }
     }]
