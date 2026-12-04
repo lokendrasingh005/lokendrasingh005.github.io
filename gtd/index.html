@@ -5,146 +5,194 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>GTD Capture</title>
 <meta name="description" content="Capture thoughts and sort them the Getting Things Done way.">
-<meta name="theme-color" content="#2340e8">
+<meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>
 /* If Chrome shows this as a desktop site (980px wide), scale it back to phone size. */
 (function(){var d=document.documentElement;function fit(){var w=window.innerWidth,sw=screen.width;d.style.zoom=(matchMedia('(pointer:coarse)').matches&&sw&&w>sw*1.25)?(w/sw).toFixed(3):''}fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)})})();
+/* Apply the saved theme before anything draws. */
+(function(){var t='auto';try{t=(JSON.parse(localStorage.getItem('gtd.settings')||'{}').theme)||'auto'}catch(e){}
+ window.__theme=function(t){var dark=matchMedia('(prefers-color-scheme: dark)').matches;var r=t==='auto'?(dark?'graphite':'clean'):t;document.documentElement.setAttribute('data-t',r);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f5f5f7'};
+ window.__theme(t)})();
 </script>
 <style>
-:root{color-scheme:light dark;--bg:#ffffff;--ink:#14161a;--mute:#5d6270;--line:#e4e6ec;--soft:#f3f5fb;--blue:#2340e8;--blueSoft:#e8ecff;--red:#e8442a;--bar:#2340e8}
-@media(prefers-color-scheme:dark){:root{--bg:#101218;--ink:#eef0f5;--mute:#9aa0ae;--line:#262a35;--soft:#181b24;--blue:#7d93ff;--blueSoft:#1e2547;--red:#ff7a62;--bar:#1a2260}}
+/* Themes, after the look of popular task apps */
+:root,[data-t=clean]{color-scheme:light;--bg:#f5f5f7;--card:#ffffff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#ececf0;--accent:#1d1d1f;--on:#ffffff;--badge:#e5484d}
+[data-t=tomato]{color-scheme:light;--bg:#fcfaf8;--card:#ffffff;--ink:#202020;--mute:#6f6a66;--line:#efe8e2;--soft:#fbeee6;--accent:#dc4c3e;--on:#ffffff;--badge:#dc4c3e}
+[data-t=plum]{color-scheme:light;--bg:#f6f4f9;--card:#ffffff;--ink:#1f1a2b;--mute:#6b647a;--line:#e6e1ee;--soft:#eee8f8;--accent:#6d3fc0;--on:#ffffff;--badge:#d9465f}
+[data-t=graphite]{color-scheme:dark;--bg:#1c1c1e;--card:#2c2c2e;--ink:#f2f2f7;--mute:#a1a1a8;--line:#3a3a3c;--soft:#3a3a3c;--accent:#e2574c;--on:#ffffff;--badge:#e2574c}
+[data-t=midnight]{color-scheme:dark;--bg:#0e1014;--card:#181b21;--ink:#eceef2;--mute:#8f95a2;--line:#262a33;--soft:#222731;--accent:#34c38f;--on:#062016;--badge:#f06a5d}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:5;background:var(--bar);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-.tline{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
-.tline h1{font-size:24px;font-weight:700;margin:0;flex:1;letter-spacing:-.01em}
-.tline small{font-weight:500;opacity:.85;font-size:15px;margin-left:6px}
-.ib{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;font-size:17px;font-weight:600;cursor:pointer}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:760px;margin:8px auto 0;padding-bottom:8px}
+svg{display:block}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.tline{display:flex;align-items:flex-end;gap:10px}
+.tline .ttl{flex:1}
+.tline h1{font-size:32px;line-height:1.1;font-weight:800;margin:0;letter-spacing:-.02em}
+.tline p{margin:3px 0 0;font-size:15px;color:var(--mute)}
+.icb{border:0;background:var(--card);color:var(--ink);border-radius:14px;width:46px;height:46px;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.inst{border:0;background:var(--accent);color:var(--on);border-radius:14px;height:46px;padding:0 16px;font-size:16px;font-weight:650;cursor:pointer}
+nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 12px}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:none;border:0;background:none;color:rgba(255,255,255,.82);border-radius:99px;padding:9px 15px;font-size:16px;font-weight:500;min-height:42px;cursor:pointer;display:flex;gap:6px;align-items:center}
-nav button.on{background:#fff;color:var(--blue);font-weight:650}
-@media(prefers-color-scheme:dark){nav button.on{background:var(--blue);color:#0d1030}}
-nav .n{font-size:14px;opacity:.8;font-variant-numeric:tabular-nums}
-nav .n.hot{background:var(--red);color:#fff;opacity:1;border-radius:99px;padding:0 7px;font-weight:700}
-main{max-width:760px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.head{margin:2px 0 6px}
-.head h2{font-size:26px;margin:0;letter-spacing:-.01em}
-.head p{margin:4px 0 0;color:var(--mute);font-size:16px}
-.sec{margin-top:14px}
-.sech{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:10px 0 8px;cursor:pointer;border-bottom:2px solid var(--ink);text-align:left}
-.sech b{font-size:19px}
-.sech span{font-size:16px;color:var(--mute)}
-.sec.inbox .sech{border-color:var(--red)}
-.sub{font-size:15px;font-weight:600;color:var(--mute);margin:14px 0 0}
-.ctx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 15px;font-size:16px;font-weight:500;cursor:pointer;min-height:40px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-ul{list-style:none;margin:4px 0 0;padding:0}
-li{border-bottom:1px solid var(--line);padding:15px 0}
-.compact li{padding:13px 0}
+nav button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:var(--card);border-radius:99px;padding:9px 15px 9px 11px;font-size:16px;font-weight:550;cursor:pointer;min-height:44px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+nav button.on{background:var(--ink);color:var(--bg)}
+nav .n{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+nav button.on .n{color:inherit;opacity:.7}
+nav .n.hot{background:var(--badge);color:#fff;border-radius:99px;padding:0 7px;font-weight:700;opacity:1}
+.ic{width:22px;height:22px;flex:none}
+main{padding-top:4px;padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border-radius:18px;padding:4px 16px 4px;margin-top:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.cardh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:14px 0 10px;cursor:pointer;text-align:left}
+.cardh b{flex:1;font-size:19px;font-weight:700}
+.cardh span{font-size:15px;color:var(--mute)}
+.sub{font-size:14px;font-weight:650;color:var(--mute);margin:10px 0 0 42px}
+.desc{color:var(--mute);font-size:16px;margin:2px 0 0}
+.ctx{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.chip{border:0;background:var(--card);border-radius:99px;padding:8px 15px;font-size:16px;font-weight:550;cursor:pointer;min-height:42px}
+.chip.on{background:var(--ink);color:var(--bg)}
+ul{list-style:none;margin:0;padding:0}
+ul li{padding:13px 0;border-top:1px solid var(--line)}
+.card li:first-child{border-top:0}
+.sub+ul li:first-child{border-top:0}
 .row{display:flex;gap:14px;align-items:flex-start}
-.tick{flex:none;width:28px;height:28px;margin-top:0;border:2px solid var(--mute);border-radius:7px;background:none;cursor:pointer;display:grid;place-items:center;color:#fff;padding:0}
-.compact .tick{width:28px;height:28px}
-.tick.done{background:var(--blue);border-color:var(--blue)}
-.txt{flex:1;overflow-wrap:anywhere;cursor:text}
-.compact .txt{font-size:18px}
+.tick{flex:none;width:28px;height:28px;border:2px solid color-mix(in srgb,var(--mute) 70%,transparent);border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;color:var(--on);padding:0}
+.tick.done{background:var(--accent);border-color:var(--accent)}
+.txt{flex:1;overflow-wrap:anywhere;cursor:text;padding-top:1px}
 li.isdone .txt{color:var(--mute);text-decoration:line-through}
-.meta{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:8px;font-size:14px;color:var(--mute);vertical-align:1px}
-.tag{background:var(--soft);border-radius:5px;padding:0 6px}
-.tag.p{background:var(--blueSoft);color:var(--blue)}
-.tag.due{color:var(--red)}
-.del{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;font-size:26px;line-height:1;width:44px;height:44px;border-radius:10px;margin:-8px -8px 0 0}
-.sort{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0 42px}
-.sort button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;font-size:16px;font-weight:500;cursor:pointer;min-height:44px}
-.sort button:active{border-color:var(--blue);color:var(--blue)}
-.edit{flex:1;font:18px system-ui,sans-serif;padding:6px 8px;border:1px solid var(--blue);border-radius:7px;background:var(--bg);color:var(--ink)}
-.empty{padding:28px 16px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px;margin-top:12px}
+.meta{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;font-size:14px;color:var(--mute);vertical-align:1px}
+.tag{background:var(--soft);border-radius:6px;padding:0 7px}
+.tag.due{color:var(--badge)}
+.tag.g{background:none;padding:0}
+.del{flex:none;border:0;background:none;color:var(--mute);cursor:pointer;font-size:26px;line-height:1;width:44px;height:44px;border-radius:12px;margin:-8px -10px 0 0}
+.sort{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px 42px}
+.sort button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:16px;font-weight:550;cursor:pointer;min-height:44px}
+.sort button:active{background:var(--soft)}
+.edit{flex:1;font:18px system-ui,sans-serif;padding:6px 10px;border:1.5px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink)}
+.empty{padding:34px 18px;text-align:center;color:var(--mute);background:var(--card);border-radius:18px;margin-top:14px}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
-.foot{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
-.ghost{border:1px solid var(--line);background:none;color:var(--mute);border-radius:8px;padding:10px 14px;font-size:16px;font-weight:500;cursor:pointer;min-height:44px}
-form.cap{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-.capin{display:flex;gap:8px;max-width:760px;margin:0 auto}
-.capin input{flex:1;font-size:18px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft);color:var(--ink);outline:none}
-.capin input:focus{border-color:var(--blue);background:var(--bg)}
-.capin button{border:0;border-radius:14px;padding:0 20px;font-size:18px;font-weight:650;background:var(--blue);color:#fff;cursor:pointer;min-height:54px}
-@media(prefers-color-scheme:dark){.capin button{color:#0d1030}}
-.panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);display:grid;gap:10px}
-.panel h3{margin:0;font-size:20px}
-.panel p{margin:0;font-size:16px;color:var(--mute)}
-.panel textarea{width:100%;min-height:110px;font:17px system-ui,sans-serif;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
-.panel label{font-size:16px;display:flex;gap:8px;align-items:center}
-.panel .go{justify-self:start;border:0;background:var(--blue);color:#fff;border-radius:9px;padding:12px 18px;font-size:17px;font-weight:650;min-height:48px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:16px;max-width:calc(100% - 32px)}
-.toast button{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:8px 14px;font-size:16px;font-weight:650;cursor:pointer}
+.foot{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.ghost{border:0;background:var(--card);color:var(--mute);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:550;cursor:pointer;min-height:44px}
+form.cap{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.capin{display:flex;gap:10px;max-width:720px;margin:0 auto}
+.capin input{flex:1;font-size:18px;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);color:var(--ink);outline:none}
+.capin input:focus{border-color:var(--accent)}
+.capin button{border:0;border-radius:16px;padding:0 20px;font-size:18px;font-weight:700;background:var(--accent);color:var(--on);cursor:pointer;min-height:56px}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;font-size:16px;max-width:calc(100% - 32px)}
+.toast button{border:0;background:var(--accent);color:var(--on);border-radius:10px;padding:8px 14px;font-size:16px;font-weight:650;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 0 calc(40px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:30px;font-weight:800;margin:0;letter-spacing:-.02em;flex:1}
+.sheet h3{font-size:19px;margin:0 0 4px}
+.sheet p{font-size:16px;color:var(--mute);margin:0}
+.sheet .card{padding:16px;display:grid;gap:12px}
+.sheet ol{margin:0;padding-left:22px;font-size:16px;color:var(--mute);display:grid;gap:6px}
+.sheet ol b{color:var(--ink)}
+.sheet input[type=text],.sheet input[type=url],.sheet select,.sheet textarea{width:100%;font:17px system-ui,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.sheet textarea{min-height:110px}
+.sheet label{font-size:16px;display:flex;gap:10px;align-items:center}
+.sheet label input{width:22px;height:22px;accent-color:var(--accent)}
+.btn{justify-self:start;border:0;background:var(--accent);color:var(--on);border-radius:12px;padding:12px 18px;font-size:17px;font-weight:650;cursor:pointer;min-height:48px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.th{border:2px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;text-align:left;background:var(--bg)}
+.th.on{border-color:var(--accent)}
+.th i{display:flex;gap:4px;margin-bottom:8px}
+.th i span{width:20px;height:20px;border-radius:50%;border:1px solid rgba(128,128,128,.3)}
+.th b{display:block;font-size:15px}
+.th small{font-size:13px;color:var(--mute)}
+.ok{color:#2e9d62}.bad{color:var(--badge)}
+.capsheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 0}
+.capbox{background:var(--card);width:100%;max-width:640px;border-radius:22px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:grid;gap:12px}
+.capbox b{font-size:20px}
+.capbox input{font-size:20px;border:1.5px solid var(--accent);border-radius:14px;padding:16px;background:var(--bg);color:var(--ink);outline:none;width:100%}
+.capbox p{margin:0;font-size:15px;color:var(--mute);min-height:20px}
+@media(max-width:380px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top"><div class="wrap">
   <div class="tline">
-    <h1>GTD<small id="sum"></small></h1>
-    <button class="ib" id="installBtn" type="button" hidden>Install</button>
-    <button class="ib" id="menuBtn" type="button" aria-label="Backup and import">⋯</button>
+    <div class="ttl"><h1 id="ttl">All tasks</h1><p id="sum"></p></div>
+    <button class="inst" id="installBtn" type="button" hidden>Install</button>
+    <button class="icb" id="setBtn" type="button" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
   </div>
   <nav id="nav" aria-label="Lists"></nav>
-</header>
-<main id="main"></main>
+</div></header>
+<main class="wrap" id="main"></main>
 <form class="cap" id="cap" autocomplete="off">
   <div class="capin">
     <input id="capIn" placeholder="Capture… @context +Project" aria-label="Capture a thought" enterkeyhint="done">
     <button type="submit">Add</button>
   </div>
 </form>
+<div class="sheet" id="sheet" hidden></div>
+<div class="capsheet" id="capSheet" hidden><form class="capbox" id="capForm" autocomplete="off"><b>Quick capture</b><input id="qIn" placeholder="What's on your mind?" enterkeyhint="done"><p id="qMsg">Press Enter to save. It goes to Inbox.</p><div class="btns"><button class="btn" type="submit">Save</button><button class="btn alt" type="button" id="qClose">Done</button></div></form></div>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
 
 <script>
 {
+const IC={
+ glance:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+ inbox:'<path d="M3 13.5 5.5 5a2 2 0 0 1 1.9-1.5h9.2A2 2 0 0 1 18.5 5L21 13.5V18a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18z"/><path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
+ next:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/>',
+ projects:'<path d="M12 3 21.5 8 12 13 2.5 8z"/><path d="M2.5 12.2 12 17.2l9.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M2.5 16.3 12 21.3l9.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+ waiting:'<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5.3l3.4 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ someday:'<rect x="2.5" y="4" width="19" height="5" rx="1.5"/><path d="M4 10.5h16V18a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"/><path d="M9.5 14h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+ done:'<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
+const COL={glance:'currentColor',inbox:'#3b82c4',next:'#f2b01e',projects:'#2ea37a',waiting:'#8b6fd8',someday:'#b08c5b',done:'#6f9a6f'};
+const icon=k=>`<svg class="ic" viewBox="0 0 24 24" style="fill:${COL[k]};color:${COL[k]}">${IC[k]}</svg>`;
 const LISTS=[
-  {k:'glance',t:'All',d:'Every open task on one screen.'},
-  {k:'inbox',t:'Inbox',d:'Unsorted. Decide what each one is.'},
-  {k:'next',t:'Next',d:'The very next physical step, by context.'},
-  {k:'projects',t:'Projects',d:'Outcomes needing more than one step.'},
-  {k:'waiting',t:'Waiting',d:'Delegated or waiting on someone else.'},
-  {k:'someday',t:'Someday',d:'Not now. Look again at your weekly review.'},
-  {k:'done',t:'Done',d:'Finished items.'}];
+  {k:'glance',t:'All',h:'All tasks',d:''},
+  {k:'inbox',t:'Inbox',h:'Inbox',d:'Unsorted. Decide what each one is.'},
+  {k:'next',t:'Next',h:'Next actions',d:'The very next physical step, by context.'},
+  {k:'projects',t:'Projects',h:'Projects',d:'Outcomes needing more than one step.'},
+  {k:'waiting',t:'Waiting',h:'Waiting for',d:'Delegated or waiting on someone else.'},
+  {k:'someday',t:'Someday',h:'Someday / maybe',d:'Not now. Look again at your weekly review.'},
+  {k:'done',t:'Done',h:'Done',d:'Finished items.'}];
+const THEMES=[['auto','Auto','Clean by day, Graphite at night',['#f5f5f7','#1d1d1f','#1c1c1e']],['clean','Clean','Calm white and charcoal',['#f5f5f7','#ffffff','#1d1d1f']],['tomato','Tomato','Warm white, red accents',['#fcfaf8','#ffffff','#dc4c3e']],['plum','Plum','Soft lilac, deep purple',['#f6f4f9','#ffffff','#6d3fc0']],['graphite','Graphite','Dark grey, red accents',['#1c1c1e','#2c2c2e','#e2574c']],['midnight','Midnight','Near black, green accents',['#0e1014','#181b21','#34c38f']]];
 const OPEN=['inbox','next','waiting','projects','someday'];
 const MOVES=[['next','Next'],['projects','Project'],['waiting','Waiting'],['someday','Someday']];
-const KEY='gtd.items';
-let items={},view='glance',ctxF='all',editing=null,last=null,toastT=null,panel=null,installEvt=null;
+const KEY='gtd.items',SKEY='gtd.settings',SEEN='gtd.gseen';
+let items={},view='glance',ctxF='all',editing=null,last=null,toastT=null,installEvt=null,sheet=null,syncing=false,lastTry=0,gLists=[];
+let S={};try{S=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}
+S.theme=S.theme||'auto';if(!S.gKey){S.gKey=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const title=k=>(LISTS.find(l=>l.k===k)||{}).t||k;
+const L=k=>LISTS.find(l=>l.k===k)||LISTS[1];
+const ago=t=>{if(!t)return'never';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
 
-/* storage: on this phone only (localStorage), with Backup / Restore */
+/* storage: on this phone (localStorage), with Backup / Restore */
 try{items=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){items={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){toast('Could not save on this device',null)}}
+function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+saveS();
 function put(it){items[it.id]=it;save();render()}
 function drop(id){delete items[id];save();render()}
 navigator.storage?.persist?.().catch(()=>{});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>window.__theme(S.theme));
 
 function parse(raw){
   let ctx='',proj='';
   const text=raw.replace(/(^|\s)@([\w-]+)/,(m,a,c)=>{ctx=c.toLowerCase();return a}).replace(/(^|\s)\+([\w-]+)/,(m,a,p)=>{proj=p.replace(/[-_]/g,' ');return a}).replace(/\s+/g,' ').trim();
   return{text:text||raw.trim(),ctx,proj};
 }
-function capture(v){const p=parse(v);put({id:uid(),...p,list:'inbox',created:Date.now(),done:false})}
-$('#cap').addEventListener('submit',e=>{
-  e.preventDefault();const v=$('#capIn').value.trim();if(!v)return;
-  capture(v);$('#capIn').value='';toast('Added to Inbox',null);
-});
+function capture(v){put({id:uid(),...parse(v),list:'inbox',created:Date.now(),done:false})}
+$('#cap').addEventListener('submit',e=>{e.preventDefault();const v=$('#capIn').value.trim();if(!v)return;capture(v);$('#capIn').value='';toast('Added to Inbox',null)});
 
-function toast(msg,undoFn){
-  last=undoFn;$('#toastMsg').textContent=msg;$('#undo').hidden=!undoFn;$('#toast').hidden=false;
-  clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,4000);
-}
+/* quick capture sheet: opened by the home-screen "Capture" shortcut */
+function openQuick(){$('#capSheet').hidden=false;$('#qMsg').textContent='Press Enter to save. It goes to Inbox.';const i=$('#qIn');i.value='';i.focus();setTimeout(()=>i.focus(),250)}
+$('#capForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#qIn').value.trim();if(!v)return;capture(v);$('#qIn').value='';$('#qMsg').textContent='Saved. Type another, or tap Done.';$('#qIn').focus()});
+$('#qClose').onclick=()=>{$('#capSheet').hidden=true;history.replaceState(null,'','?view='+view)};
+
+function toast(msg,undoFn){last=undoFn;$('#toastMsg').textContent=msg;$('#undo').hidden=!undoFn;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,4000)}
 $('#undo').onclick=()=>{if(last)last();last=null;$('#toast').hidden=true};
 
 const all=()=>Object.values(items);
@@ -152,56 +200,136 @@ const inList=k=>all().filter(i=>k==='done'?i.done:(!i.done&&i.list===k)).sort((a
 
 function render(){
   const openN=OPEN.reduce((s,k)=>s+inList(k).length,0);
-  $('#sum').textContent=openN?`${openN} open`:'';
-  $('#nav').innerHTML=LISTS.map(l=>{const n=l.k==='glance'?openN:inList(l.k).length;return `<button type="button" data-v="${l.k}" class="${l.k===view?'on':''}">${l.t}${l.k==='done'?'':`<span class="n ${l.k==='inbox'&&n?'hot':''}">${n}</span>`}</button>`}).join('');
+  const V=L(view);
+  $('#ttl').textContent=V.h;
+  $('#sum').textContent=view==='glance'?(openN?`${openN} open${S.gUrl?' · Google Tasks synced '+ago(S.gLast):''}`:''):V.d;
+  $('#nav').innerHTML=LISTS.map(l=>{const n=l.k==='glance'?openN:inList(l.k).length;return `<button type="button" data-v="${l.k}" class="${l.k===view?'on':''}">${icon(l.k)}${l.t}${l.k==='done'?'':`<span class="n ${l.k==='inbox'&&n?'hot':''}">${n}</span>`}</button>`}).join('');
   let h='';
   if(view==='glance'){
-    h+=OPEN.map(k=>{
+    h=OPEN.map(k=>{
       const rows=inList(k);if(!rows.length)return '';
       let body;
       if(k==='next'){
-        const groups={};rows.forEach(i=>(groups[i.ctx||'']??=[]).push(i));
-        body=Object.keys(groups).sort((a,b)=>(a===''?1:0)-(b===''?1:0)||a.localeCompare(b)).map(c=>`<p class="sub">${c?'@'+esc(c):'No context'}</p><ul>${groups[c].map(i=>row(i,true)).join('')}</ul>`).join('');
+        const g={};rows.forEach(i=>(g[i.ctx||'']??=[]).push(i));
+        body=Object.keys(g).sort((a,b)=>(a===''?1:0)-(b===''?1:0)||a.localeCompare(b)).map(c=>`<p class="sub">${c?'@'+esc(c):'No context'}</p><ul>${g[c].map(i=>row(i,true)).join('')}</ul>`).join('');
       } else body=`<ul>${rows.map(i=>row(i,true)).join('')}</ul>`;
-      return `<section class="sec compact ${k}"><button type="button" class="sech" data-v="${k}"><b>${title(k)}</b><span>${rows.length}${k==='inbox'?' to sort ›':' ›'}</span></button>${body}</section>`;
-    }).join('');
-    if(!openN)h=`<div class="empty"><b>All clear</b>Nothing open. Capture the next thing on your mind below.</div>`;
+      return `<section class="card"><button type="button" class="cardh" data-v="${k}">${icon(k)}<b>${L(k).h}</b><span>${rows.length}${k==='inbox'?' to sort':''} ›</span></button>${body}</section>`;
+    }).join('')||`<div class="empty"><b>All clear</b>Nothing open. Capture the next thing on your mind below.</div>`;
   } else {
-    const L=LISTS.find(l=>l.k===view)||LISTS[1];
-    let rows=inList(L.k);
+    let rows=inList(view);
     const ctxs=[...new Set(rows.map(i=>i.ctx).filter(Boolean))].sort();
-    if(L.k==='next'&&ctxF!=='all')rows=rows.filter(i=>i.ctx===ctxF);
-    h+=`<div class="head"><h2>${L.t}</h2><p>${esc(L.d)}</p></div>`;
-    if(L.k==='next'&&ctxs.length)h+=`<div class="ctx">${['all',...ctxs].map(c=>`<button type="button" class="chip ${c===ctxF?'on':''}" data-ctx="${esc(c)}">${c==='all'?'All':'@'+esc(c)}</button>`).join('')}</div>`;
-    h+=rows.length?'<ul>'+rows.map(i=>row(i,false)).join('')+'</ul>':(L.k==='inbox'?`<div class="empty"><b>Inbox zero</b>Nothing left to sort.</div>`:`<div class="empty"><b>Nothing here</b>Items you sort into ${esc(L.t)} show up here.</div>`);
-    if(L.k==='done'&&rows.length)h+=`<div class="foot"><button class="ghost" type="button" id="clear">Clear done</button></div>`;
+    if(view==='next'&&ctxF!=='all')rows=rows.filter(i=>i.ctx===ctxF);
+    if(view==='next'&&ctxs.length)h+=`<div class="ctx">${['all',...ctxs].map(c=>`<button type="button" class="chip ${c===ctxF?'on':''}" data-ctx="${esc(c)}">${c==='all'?'All':'@'+esc(c)}</button>`).join('')}</div>`;
+    h+=rows.length?`<section class="card"><ul>${rows.map(i=>row(i,false)).join('')}</ul></section>`:(view==='inbox'?`<div class="empty"><b>Inbox zero</b>Nothing left to sort.</div>`:`<div class="empty"><b>Nothing here</b>Items you sort into ${esc(V.h)} show up here.</div>`);
+    if(view==='done'&&rows.length)h+=`<div class="foot"><button class="ghost" type="button" id="clear">Clear done</button></div>`;
+    if(view==='inbox'&&S.gUrl)h+=`<div class="foot"><button class="ghost" type="button" id="syncNow">Check Google Tasks now</button></div>`;
   }
-  if(panel==='menu')h+=`<div class="panel"><h3>Backup and import</h3><p>Your tasks are saved on this phone only. Make a backup now and then, or to move them to another device.</p><div class="foot" style="margin:0"><button class="go" type="button" id="backup">Download backup</button></div><p>Restore a backup, or import Google Tasks (Tasks.json from takeout.google.com). You can also paste tasks, one per line.</p><input type="file" id="impFile" accept=".json,application/json,.txt"><textarea id="impTxt" placeholder="Buy printer ink&#10;Call the bank @phone"></textarea><label><input type="checkbox" id="impDone"> Also bring in completed Google tasks</label><button class="go" type="button" id="impGo">Import</button></div>`;
   $('#main').innerHTML=h;
   if(editing){const el=document.getElementById('ed');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
 }
 function row(i,compact){
   const due=i.due?String(i.due).slice(0,10):'';
-  const tags=[due&&`<span class="tag due">${esc(due)}</span>`,i.notes&&`<span class="tag" title="${esc(i.notes)}">note</span>`,!(compact&&i.list==='next')&&i.ctx&&`<span class="tag">@${esc(i.ctx)}</span>`,i.proj&&`<span class="tag p">+${esc(i.proj)}</span>`,view==='done'&&`<span class="tag">${esc(title(i.list))}</span>`].filter(Boolean).join('');
+  const tags=[due&&`<span class="tag due">${esc(due)}</span>`,i.notes&&`<span class="tag" title="${esc(i.notes)}">note</span>`,!(compact&&i.list==='next')&&i.ctx&&`<span class="tag">@${esc(i.ctx)}</span>`,i.proj&&`<span class="tag">+${esc(i.proj)}</span>`,i.src==='google'&&i.list==='inbox'&&`<span class="tag g">from Google</span>`,view==='done'&&`<span class="tag">${esc(L(i.list).t)}</span>`].filter(Boolean).join('');
   const body=editing===i.id?`<input class="edit" id="ed" value="${esc(i.text+(i.ctx?' @'+i.ctx:'')+(i.proj?' +'+i.proj.replace(/ /g,'-'):''))}" data-id="${esc(i.id)}">`:`<div class="txt" data-edit="${esc(i.id)}">${esc(i.text)}${tags?`<span class="meta">${tags}</span>`:''}</div>`;
   const sort=!compact&&i.list==='inbox'&&!i.done?`<div class="sort">${MOVES.map(([k,t])=>`<button type="button" data-mv="${k}" data-id="${esc(i.id)}">${t}</button>`).join('')}</div>`:'';
   return `<li class="${i.done?'isdone':''}"><div class="row"><button type="button" class="tick ${i.done?'done':''}" data-tick="${esc(i.id)}" aria-label="${i.done?'Mark not done':'Mark done'}">${i.done?'<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>${body}${compact?'':`<button type="button" class="del" data-del="${esc(i.id)}" aria-label="Delete">×</button>`}</div>${sort}</li>`;
 }
-function go(v){view=v;ctxF='all';editing=null;panel=null;render();scrollTo(0,0);history.replaceState(null,'','?view='+v)}
+function go(v){view=v;ctxF='all';editing=null;render();scrollTo(0,0);history.replaceState(null,'','?view='+v)}
 
-document.addEventListener('click',e=>{
+/* ---------- Settings sheet ---------- */
+function script(){return `// GTD Capture: lets the app read your Google Tasks.
+const KEY = '${S.gKey}';
+function doGet(e) {
+  var p = e.parameter || {};
+  if (p.key !== KEY) return out({error: 'bad key'});
+  var listId = p.list || '@default';
+  var lists = (Tasks.Tasklists.list({maxResults: 100}).items || []).map(function (l) { return {id: l.id, title: l.title}; });
+  if (p.done) p.done.split(',').forEach(function (id) { try { Tasks.Tasks.patch({status: 'completed'}, listId, id); } catch (err) {} });
+  var tasks = [], token = null;
+  do {
+    var r = Tasks.Tasks.list(listId, {showCompleted: false, maxResults: 100, pageToken: token});
+    (r.items || []).forEach(function (t) { if (t.title) tasks.push({id: t.id, title: t.title, notes: t.notes || '', due: t.due || '', updated: t.updated || ''}); });
+    token = r.nextPageToken;
+  } while (token);
+  return out({ok: true, lists: lists, tasks: tasks});
+}
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`}
+function renderSheet(){
+  const g=S.gUrl;
+  $('#sheet').innerHTML=`<div class="wrap">
+  <div class="tline"><h2>Settings</h2><button class="icb" type="button" id="closeSheet" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <section class="card"><h3>Theme</h3><div class="themes">${THEMES.map(([k,n,d,c])=>`<button type="button" class="th ${S.theme===k?'on':''}" data-theme="${k}"><i>${c.map(x=>`<span style="background:${x}"></span>`).join('')}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div></section>
+  <section class="card"><h3>Google Tasks → Inbox</h3>
+  ${g?`<p>Connected. New Google tasks come into your Inbox each time you open the app. <span id="gStat">Last check: ${ago(S.gLast)}.</span></p>
+   ${gLists.length?`<label style="display:grid;gap:6px">Google list to read<select id="gList">${gLists.map(l=>`<option value="${esc(l.id)}" ${l.id===(S.gList||gLists[0].id)?'selected':''}>${esc(l.title)}</option>`).join('')}</select></label>`:''}
+   <label><input type="checkbox" id="gDone" ${S.gDone?'checked':''}> Tick them off in Google Tasks once they're in the Inbox</label>
+   <div class="btns"><button class="btn" type="button" id="gSync">Check now</button><button class="btn alt" type="button" id="gOff">Disconnect</button></div>`
+  :`<p>One-time setup, about 3 minutes, on a computer or your phone. After that, anything you add in Google Tasks (its widget, or "Hey Google, add … to my tasks") lands in this Inbox.</p>
+   <ol><li><b>Copy the script</b> with the button below.</li><li>Open <b>script.google.com</b>, tap <b>New project</b>, delete what's there and paste.</li><li>On the left, tap <b>Services +</b>, pick <b>Google Tasks API</b>, tap <b>Add</b>.</li><li>Tap <b>Deploy → New deployment</b>, type <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Tap <b>Deploy</b> and allow access.</li><li>Copy the <b>Web app URL</b> and paste it below.</li></ol>
+   <div class="btns"><button class="btn alt" type="button" id="copyScript">Copy the script</button></div>
+   <textarea id="scriptBox" readonly hidden>${esc(script())}</textarea>
+   <input type="url" id="gUrl" placeholder="https://script.google.com/macros/s/…/exec">
+   <div class="btns"><button class="btn" type="button" id="gSave">Connect</button></div><p id="gStat"></p>`}
+  <p style="font-size:14px">Your private key is built into the script, so only this app can read your tasks.</p></section>
+  <section class="card"><h3>Backup and import</h3><p>Tasks are saved on this phone only. Download a backup now and then.</p><div class="btns"><button class="btn alt" type="button" id="backup">Download backup</button></div>
+  <p>Restore a backup or a Google Takeout Tasks.json, or paste tasks one per line.</p><input type="file" id="impFile" accept=".json,application/json,.txt"><textarea id="impTxt" placeholder="Buy printer ink&#10;Call the bank @phone"></textarea><div class="btns"><button class="btn alt" type="button" id="impGo">Import</button></div></section>
+  </div>`;
+}
+function openSheet(){sheet=true;renderSheet();$('#sheet').hidden=false;$('#sheet').scrollTop=0}
+function closeSheet(){sheet=false;$('#sheet').hidden=true;render()}
+
+/* ---------- Google Tasks sync through the person's own Apps Script ---------- */
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem(SEEN)||'[]'))}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-3000)))}catch(e){}};
+function gStat(t,cls){const el=document.getElementById('gStat');if(el){el.textContent=t;el.className=cls||''}}
+async function gFetch(extra){
+  const u=new URL(S.gUrl);u.searchParams.set('key',S.gKey);if(S.gList)u.searchParams.set('list',S.gList);
+  for(const[k,v]of Object.entries(extra||{}))u.searchParams.set(k,v);
+  const r=await fetch(u.toString(),{redirect:'follow'});const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'no data');return j;
+}
+async function sync(manual){
+  if(!S.gUrl||syncing)return;if(!manual&&Date.now()-lastTry<30000)return;
+  syncing=true;lastTry=Date.now();if(manual)gStat('Checking…');
+  try{
+    const j=await gFetch();gLists=Array.isArray(j.lists)?j.lists:[];
+    const fresh=(j.tasks||[]).filter(t=>t&&t.id&&!seen.has(t.id));
+    fresh.forEach(t=>{const p=parse(String(t.title));items['g_'+t.id]={id:'g_'+t.id,...p,notes:String(t.notes||''),due:String(t.due||''),list:'inbox',src:'google',created:Date.parse(t.updated)||Date.now(),done:false};seen.add(t.id)});
+    if(fresh.length){save();saveSeen()}
+    S.gLast=Date.now();saveS();render();if(sheet)renderSheet();
+    if(fresh.length)toast(`${fresh.length} new from Google Tasks`,null);else if(manual)gStat('Up to date. Nothing new in Google Tasks.','ok');
+    if(S.gDone&&fresh.length)gFetch({done:fresh.map(t=>t.id).join(',')}).catch(()=>{});
+  }catch(e){gStat('Could not reach your script. Check the URL and that access is set to Anyone.','bad');if(manual)toast('Google Tasks check failed',null)}
+  syncing=false;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-edit]');if(!t)return;
   if(t.dataset.v){go(t.dataset.v);return}
   if(t.dataset.ctx){ctxF=t.dataset.ctx;render();return}
-  if(t.dataset.mv){const i=items[t.dataset.id];if(!i)return;const prev={...i};put({...i,list:t.dataset.mv});toast('Moved to '+title(t.dataset.mv),()=>put(prev));return}
+  if(t.dataset.mv){const i=items[t.dataset.id];if(!i)return;const prev={...i};put({...i,list:t.dataset.mv});toast('Moved to '+L(t.dataset.mv).t,()=>put(prev));return}
   if(t.dataset.tick){const i=items[t.dataset.tick];if(!i)return;const prev={...i};put({...i,done:!i.done,doneAt:i.done?null:Date.now()});if(!i.done)toast('Done',()=>put(prev));return}
   if(t.dataset.del){const i=items[t.dataset.del];if(!i)return;const prev={...i};drop(i.id);toast('Deleted',()=>put(prev));return}
-  if(t.id==='menuBtn'){panel=panel?null:'menu';render();if(panel)$('.panel').scrollIntoView({behavior:'smooth'});return}
-  if(t.id==='installBtn'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('#installBtn').hidden=true});return}
-  if(t.id==='backup'){backup();return}
-  if(t.id==='impGo'){runImport();return}
-  if(t.id==='clear'){const gone=inList('done');gone.forEach(i=>delete items[i.id]);save();render();toast(`Cleared ${gone.length}`,()=>{gone.forEach(i=>items[i.id]=i);save();render()});return}
+  if(t.dataset.theme){S.theme=t.dataset.theme;saveS();window.__theme(S.theme);renderSheet();return}
+  switch(t.id){
+    case 'setBtn':openSheet();return;
+    case 'closeSheet':closeSheet();return;
+    case 'installBtn':if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('#installBtn').hidden=true})}return;
+    case 'clear':{const gone=inList('done');gone.forEach(i=>delete items[i.id]);save();render();toast(`Cleared ${gone.length}`,()=>{gone.forEach(i=>items[i.id]=i);save();render()});return}
+    case 'syncNow':case 'gSync':sync(true);return;
+    case 'copyScript':{const box=$('#scriptBox');try{await navigator.clipboard.writeText(script());t.textContent='Copied ✓'}catch(_){box.hidden=false;box.select();t.textContent='Select all and copy'}return}
+    case 'gSave':{const v=$('#gUrl').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(v)){gStat('Paste the Web app URL that starts with https://script.google.com/','bad');return}S.gUrl=v;saveS();gStat('Checking…');await sync(true);if(S.gLast)renderSheet();else{S.gUrl='';saveS()}return}
+    case 'gOff':S.gUrl='';S.gLast=0;saveS();renderSheet();render();return;
+    case 'backup':backup();return;
+    case 'impGo':runImport();return;
+  }
   if(t.dataset.edit&&!getSelection().toString()){editing=t.dataset.edit;render()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='gDone'){S.gDone=e.target.checked;saveS()}
+  if(e.target.id==='gList'){S.gList=e.target.value;saveS();sync(true)}
 });
 function commit(el){const i=items[el.dataset.id];editing=null;const v=el.value.trim();if(i&&v)put({...i,...parse(v)});else render()}
 document.addEventListener('keydown',e=>{if(e.target.id!=='ed')return;if(e.key==='Enter'){e.preventDefault();commit(e.target)}if(e.key==='Escape'){editing=null;render()}});
@@ -213,18 +341,17 @@ function backup(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 async function runImport(){
-  const f=$('#impFile').files[0],txt=$('#impTxt').value,withDone=$('#impDone').checked,out=[];
+  const f=$('#impFile').files[0],txt=$('#impTxt').value,out=[];
   try{
     if(f){
       const j=JSON.parse(await f.text());
       if(j.app==='gtd-capture'&&Array.isArray(j.items)){
-        j.items.forEach(i=>{if(i&&i.id&&i.text)out.push({id:String(i.id),text:String(i.text),ctx:String(i.ctx||''),proj:String(i.proj||''),notes:String(i.notes||''),due:String(i.due||''),list:OPEN.includes(i.list)?i.list:'inbox',created:+i.created||Date.now(),done:!!i.done,doneAt:+i.doneAt||null})});
+        j.items.forEach(i=>{if(i&&i.id&&i.text)out.push({id:String(i.id),text:String(i.text),ctx:String(i.ctx||''),proj:String(i.proj||''),notes:String(i.notes||''),due:String(i.due||''),src:i.src==='google'?'google':undefined,list:OPEN.includes(i.list)?i.list:'inbox',created:+i.created||Date.now(),done:!!i.done,doneAt:+i.doneAt||null})});
       } else {
-        (Array.isArray(j.items)?j.items:[]).forEach(L=>(L.items||[]).forEach(t=>{
-          const tt=String(t.title||'').trim();if(!tt||t.deleted)return;
-          const done=t.status==='completed';if(done&&!withDone)return;
+        (Array.isArray(j.items)?j.items:[]).forEach(Lst=>(Lst.items||[]).forEach(t=>{
+          const tt=String(t.title||'').trim();if(!tt||t.deleted||t.status==='completed')return;
           const p=parse(tt);
-          out.push({id:'g_'+String(t.id||uid()).replace(/[^\w-]/g,''),...p,proj:p.proj||String(L.title||'').trim(),notes:String(t.notes||''),due:t.due||'',list:'inbox',created:Date.parse(t.updated||'')||Date.now(),done,doneAt:done?Date.parse(t.completed||'')||Date.now():null});
+          out.push({id:'g_'+String(t.id||uid()).replace(/[^\w-]/g,''),...p,proj:p.proj||String(Lst.title||'').trim(),notes:String(t.notes||''),due:t.due||'',list:'inbox',created:Date.parse(t.updated||'')||Date.now(),done:false});
         }));
       }
     }
@@ -232,7 +359,7 @@ async function runImport(){
   }catch(e){toast('That file could not be read',null);return}
   if(!out.length){toast('Pick a file or paste some tasks first',null);return}
   let n=0;out.forEach(i=>{if(!items[i.id]){items[i.id]=i;n++}});save();
-  panel=null;go('glance');toast(`Imported ${n} task${n===1?'':'s'}`,null);
+  closeSheet();go('glance');toast(`Imported ${n} task${n===1?'':'s'}`,null);
 }
 
 /* launch: ?view=, ?capture=1 (home-screen shortcut), or text shared from another app */
@@ -242,9 +369,10 @@ async function runImport(){
   if(shared){capture(shared.slice(0,500));toast('Shared into Inbox',null);history.replaceState(null,'','?view=glance')}
   const v=q.get('view');if(LISTS.some(l=>l.k===v))view=v;
   render();
-  if(q.get('capture'))setTimeout(()=>$('#capIn').focus(),50);
+  if(q.get('capture'))openQuick();
+  sync(false);
 }
-
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installBtn').hidden=false});
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
 addEventListener('storage',e=>{if(e.key===KEY){try{items=JSON.parse(e.newValue||'{}')||{}}catch(_){}render()}});

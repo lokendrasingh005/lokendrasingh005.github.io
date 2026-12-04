@@ -1,5 +1,5 @@
 // Bump VERSION whenever the app files change so phones pick up the new copy.
-const VERSION = 'gtd-v2';
+const VERSION = 'gtd-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-96.png'];
 
 self.addEventListener('install', e => {
